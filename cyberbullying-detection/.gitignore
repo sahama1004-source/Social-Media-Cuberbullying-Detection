@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+
+# Local environment and editor files
+.env
+.vscode/
+.idea/
+
+# Generated reports and temporary outputs
+reports/
+*.log
+.DS_Store
+Thumbs.db
+
+# Raw datasets (add only if you have permission to redistribute)
+cyberbullying_tweets.csv

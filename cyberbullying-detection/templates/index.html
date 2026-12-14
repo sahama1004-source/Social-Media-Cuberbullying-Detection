@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cyberbullying Detection</title>
+<style>
+ body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 15px;background:#f4f6f8;color:#222}
+ h1{color:#1a3c6e}
+ .card{background:#fff;padding:20px;margin-bottom:20px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+ textarea{width:100%;padding:10px;font-size:15px;box-sizing:border-box}
+ button{background:#1a3c6e;color:#fff;border:0;padding:10px 22px;border-radius:6px;font-size:15px;cursor:pointer;margin-top:8px}
+ .verdict{font-size:22px;font-weight:bold;padding:10px;border-radius:6px}
+ .bad{background:#fde2e2;color:#a40000}.good{background:#e0f5e4;color:#14672a}
+ table{border-collapse:collapse;width:100%;margin-top:10px}
+ td,th{border:1px solid #ccc;padding:6px;text-align:left;font-size:14px}
+ .err{color:#a40000;font-weight:bold}.small{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Social Media Cyberbullying Detection</h1>
+<p class="small">Model: Logistic Regression (TF-IDF + metadata features). Decision threshold: {{ threshold }}</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+<div class="card">
+ <h2>Check a single post</h2>
+ <form method="post" action="/predict">
+  <textarea name="text" rows="4" placeholder="Paste a tweet or comment here..." required>{{ text or "" }}</textarea>
+  <button type="submit">Analyze</button>
+ </form>
+ {% if result %}
+  <p class="verdict {{ 'bad' if result.label == 'Cyberbullying' else 'good' }}">{{ result.label }}</p>
+  <p>Cyberbullying probability score: <b>{{ result.prob }}%</b></p>
+  {% if result.features %}
+   <p>Top contributing features:</p>
+   <ul>{% for name, score in result.features %}<li>{{ name }} ({{ score }})</li>{% endfor %}</ul>
+  {% endif %}
+ {% endif %}
+</div>
+
+<div class="card">
+ <h2>Batch moderation (CSV upload)</h2>
+ <p class="small">CSV with a column named tweet_text (or the text in the first column).</p>
+ <form method="post" action="/batch" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Upload and analyze</button>
+ </form>
+ {% if batch %}
+  <p>Rows analysed: <b>{{ batch.n }}</b> | Flagged: <b>{{ batch.bad }}</b> | Not flagged: <b>{{ batch.good }}</b></p>
+  <p><a href="/reports/{{ batch.html }}" target="_blank">Open HTML report</a> |
+     <a href="/reports/{{ batch.txt }}" target="_blank">Open TXT report</a></p>
+  <table>
+   <tr><th>Text</th><th>Prediction</th><th>Probability %</th></tr>
+   {% for r in batch.rows %}<tr><td>{{ r.text }}</td><td>{{ r.prediction }}</td><td>{{ r['probability_%'] }}</td></tr>{% endfor %}
+  </table>
+  <p class="small">Showing the first 20 rows. The full results are in the reports.</p>
+ {% endif %}
+</div>
+</body>
+</html>
